@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 278" role="img" aria-label="Social MCP Hub">
+  <defs>
+    <linearGradient id="bg"><stop stop-color="#0b1626"/><stop offset="1" stop-color="#102f40"/></linearGradient>
+    <pattern id="grid" width="26" height="26" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1.25" fill="#97b9d8" opacity=".28"/></pattern>
+    <linearGradient id="line"><stop stop-color="#849dff"/><stop offset="1" stop-color="#77c8ff"/></linearGradient>
+  </defs>
+  <rect width="1200" height="278" rx="22" fill="url(#bg)"/>
+  <rect x="650" y="12" width="534" height="254" fill="url(#grid)"/>
+  <g font-family="DejaVu Sans,Arial,sans-serif">
+    <text x="54" y="63" font-size="17" font-weight="bold" letter-spacing="3" fill="#77c8ff">MESSAGING   /   MCP</text>
+    <text x="50" y="146" font-size="54" font-weight="bold" letter-spacing="-2" fill="#f3f8ff">Social MCP Hub</text>
+    <text x="54" y="206" font-size="24" fill="#c0d0e0">One gateway for your accounts and agents.</text>
+  </g>
+  <g fill="none" stroke-linecap="round">
+    <path d="M691 52H742Q775 52 775 85V97Q775 130 808 130H935Q968 130 968 163V186Q968 219 1001 219H1125" stroke="#7195b4" stroke-width="3" stroke-dasharray="6 10"/>
+    <path d="M668 219H742Q775 219 775 186V163Q775 130 808 130H935Q968 130 968 97V85Q968 52 1001 52H1220" stroke="url(#line)" stroke-width="20" opacity=".09"/>
+    <path d="M668 219H742Q775 219 775 186V163Q775 130 808 130H935Q968 130 968 97V85Q968 52 1001 52H1220" stroke="url(#line)" stroke-width="6"/>
+  </g>
+  <g stroke-width="5" fill="#0b1626"><circle cx="701" cy="219" r="10" stroke="#849dff"/><circle cx="871" cy="130" r="14" stroke="#f3f8ff"/><circle cx="1093" cy="52" r="11" stroke="#77c8ff"/></g>
+  <circle cx="1093" cy="52" r="26" fill="#77c8ff" opacity=".18"/><circle cx="1125" cy="219" r="7" fill="#7195b4"/>
+</svg>

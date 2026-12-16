@@ -1,0 +1,6 @@
+#!/bin/sh
+# Use only in an explicitly trusted owner's configuration session.
+set -eu
+export SOCIAL_MCP_TOKEN_FILE="$HOME/.config/social-mcp-hub/reaction-owner-token"
+export SOCIAL_MCP_URL="http://127.0.0.1:18880/owner/mcp"
+exec "$HOME/.local/bin/social-mcp-hub-bridge"

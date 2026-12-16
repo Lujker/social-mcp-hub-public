@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+.env.*
+!.env.example
+secrets/
+sessions/
+data/
+logs/
+*.db
+*.sqlite
+*.sqlite3
+cookies*.json
+node_modules/
+*.session*
+*.log

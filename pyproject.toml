@@ -1,0 +1,8 @@
+[project]
+name = "social-mcp-hub-panel"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = ["mcp==2.3.0", "aiohttp>=3.12,<4", "telethon>=1.45,<2", "qrcode>=8,<9", "max-mcp-server==0.1.0", "pywin32; sys_platform == 'win32'", "tzdata; sys_platform == 'win32'"]
+
+[tool.uv.sources]
+max-mcp-server = { git = "https://github.com/artgas1/max-mcp-server", rev = "959c045d575ed464e3155f13db11478c8ccee3d8" }

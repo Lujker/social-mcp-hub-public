@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Панель управления аккаунтами, агентами и подтверждениями Social MCP Hub.">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <title>Social MCP Hub · Панель</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="topbar"><div class="topbar-inner">
+    <span class="logo" aria-hidden="true">S</span><strong class="brand">Social MCP Hub</strong>
+    <button class="exit" id="logout" aria-label="Выйти из панели" type="button">Выйти</button>
+  </div></header>
+  <main>
+    <section id="unlock" class="login-panel">
+      <h1>Вход в панель</h1>
+      <form id="unlock-form">
+        <label for="admin-password">Пароль панели</label>
+        <input id="admin-password" type="password" autocomplete="current-password" required>
+        <button class="primary">Открыть панель</button>
+      </form>
+    </section>
+    <div id="workspace" hidden>
+      <nav aria-label="Разделы панели">
+        <span class="nav-group">Подключения</span>
+        <button id="nav-accounts" type="button" aria-controls="accounts-view" aria-current="page">Аккаунты</button>
+        <div id="nav-extra">
+          <button id="nav-agents" type="button" aria-controls="agents">Агенты</button>
+          <span class="nav-group">Автоматизация</span>
+          <button id="nav-reactions" type="button" aria-controls="reactions">Ответы на сообщения</button>
+          <button id="nav-tasks" type="button" aria-controls="tasks">Задачи по расписанию</button>
+          <span class="nav-group">Контроль</span>
+          <button id="nav-operations" type="button" aria-controls="operations">История действий</button>
+        </div>
+        <button id="nav-sends" type="button" aria-controls="sends">Подтверждения <span id="nav-sends-count" hidden></span></button>
+        <button id="nav-more" type="button" aria-controls="nav-extra" aria-expanded="false">Ещё</button>
+      </nav>
+      <section id="accounts-view" aria-labelledby="accounts-title">
+        <div class="heading">
+          <h1 id="accounts-title">Аккаунты</h1>
+          <div class="heading-actions"><button id="refresh" type="button">Обновить статус</button>
+          <button class="primary" id="add-account" type="button">+ Добавить аккаунт</button></div>
+        </div>
+        <div id="connections" class="panel" aria-live="polite"></div>
+        <section id="saved-section" hidden>
+          <h2>Сохранённые сессии</h2>
+          <ul id="saved" class="panel"></ul>
+        </section>
+      </section>
+      <section id="sends" aria-labelledby="sends-title" hidden>
+        <div class="heading"><h1 id="sends-title">Подтверждения</h1>
+          <button type="button" id="refresh-sends">Обновить</button>
+        </div>
+        <p id="sends-message" role="status"></p>
+        <fieldset id="sends-controls">
+          <h2>Ожидают подтверждения</h2>
+          <div id="pending-sends" class="panel"></div>
+          <h2>Разрешения задач на диалоги и отчёты</h2>
+          <div id="task-dialog-permissions" class="panel"></div>
+          <h2>Самостоятельные отправки агента</h2>
+          <p>Выберите режим для сообщений и комментариев, которые агент отправляет по своей инициативе. Ответы на входящие события настраиваются во вкладке «Ответы на сообщения».</p>
+          <div id="send-modes" class="panel"></div>
+        </fieldset>
+      </section>
+      <section id="reactions" aria-labelledby="reactions-title" hidden>
+        <div class="heading"><h1 id="reactions-title">Ответы на сообщения</h1>
+          <button type="button" id="refresh-reactions">Обновить</button>
+        </div>
+        <p id="reactions-message" role="status"></p>
+        <fieldset id="reaction-controls">
+          <div class="heading reaction-heading"><h2>Правила</h2><button id="rule-new" class="primary" type="button">Добавить правило</button></div>
+          <div class="panel" id="reaction-rules"></div>
+          <label class="reaction-switch"><input id="reaction-autonomous" type="checkbox" role="switch"> Разрешить автоматические ответы на входящие сообщения</label>
+          <p>Когда переключатель выключен, каждый ответ в чат требует подтверждения. Когда включён, способ отправки задаёт правило.</p>
+          <form id="reaction-form" class="panel event" hidden>
+            <h2 id="rule-heading">Новое правило</h2>
+            <label for="reaction-account">Аккаунт</label><select required id="reaction-account"></select>
+            <label for="reaction-kind">Когда запускать</label><select required id="reaction-kind"></select>
+            <label for="reaction-scope">Где реагировать</label>
+            <select id="reaction-scope"><option value="one">В выбранном чате</option><option value="all">Во всех подходящих чатах аккаунта</option></select>
+            <div id="reaction-one-chat">
+              <label for="reaction-query">Найти чат по названию или имени</label>
+              <div class="field-action"><input id="reaction-query" autocomplete="off" maxlength="160"><button type="button" id="reaction-search">Найти</button></div>
+              <label for="reaction-chat">Подходящие чаты</label><select id="reaction-chat"></select>
+              <p id="reaction-search-state" role="status"></p>
+              <details id="reaction-id-options"><summary>Указать точный ID</summary>
+                <label for="reaction-chat-id">ID чата</label><input id="reaction-chat-id" autocomplete="off" pattern="-?[0-9]{1,20}">
+              </details>
+            </div>
+            <label for="reaction-runner">Агент и модель</label><select required id="reaction-runner"></select>
+            <label for="reaction-area">Рабочая область</label><select id="reaction-area" aria-describedby="reaction-area-summary"></select>
+            <p id="reaction-area-summary"></p>
+            <label for="reaction-action">Результат реакции</label>
+            <select id="reaction-action"><option value="draft">Сохранить черновик</option><option value="reply">Ответить в исходный чат</option></select>
+            <label id="reaction-confirm-label"><input id="reaction-confirm" type="checkbox" checked> Требовать подтверждение для этого правила</label>
+            <p id="reaction-delivery"></p>
+            <div class="flow-actions"><button type="submit" class="primary">Сохранить и включить</button><button type="button" id="rule-cancel">Отмена</button></div>
+          </form>
+        </fieldset>
+        <h2>Диалоги по задачам</h2>
+        <div id="task-dialog-results" class="panel"></div>
+        <h2>Ожидания ответов</h2>
+        <p>Ответы, которые нельзя однозначно связать с вопросом, требуют выбора владельца.</p>
+        <div class="panel" id="expectation-list"></div>
+        <h2>Неоднозначные ответы</h2><div class="panel" id="expectation-ambiguous"></div>
+        <h2>Последние реакции</h2><div class="panel" id="reaction-drafts"></div>
+      </section>
+      <section id="agents" aria-labelledby="agents-title" hidden>
+        <div class="heading"><h1 id="agents-title">Агенты</h1>
+          <div class="heading-actions"><button type="button" id="refresh-agents">Обновить</button>
+            <button type="button" id="agent-new" class="primary">Добавить агента</button></div>
+        </div>
+        <p id="agents-message" role="status"></p>
+        <fieldset id="agent-controls">
+          <div id="reaction-agents" class="panel"></div>
+          <form id="reaction-agent-form" class="panel event" hidden>
+            <h2 id="agent-heading">Новый агент</h2>
+            <label for="agent-name">Имя агента</label><input id="agent-name" required maxlength="80">
+            <label for="agent-backend">Исполнитель</label><select id="agent-backend" required></select>
+            <p id="agent-availability" role="status"></p>
+            <label for="agent-model">Модель</label><select id="agent-model" required></select>
+            <div id="agent-manual" hidden>
+              <label for="agent-model-id">Идентификатор модели</label><input id="agent-model-id" maxlength="128" autocomplete="off">
+            </div>
+            <div id="agent-effort-field">
+              <label for="agent-effort">Уровень рассуждения</label>
+              <select id="agent-effort"><option value="low">Низкий</option><option value="medium">Средний</option><option value="high">Высокий</option></select>
+            </div>
+            <label for="agent-prompt">Инструкция владельца</label>
+            <textarea id="agent-prompt" required maxlength="8000" rows="5" placeholder="Например, отвечай только на вопросы о расписании. Если даты нет, уточни её."></textarea>
+            <h3>Ограничения для общения с пользователями</h3>
+            <label for="agent-boundary">Обязательные правила</label>
+            <textarea id="agent-boundary" maxlength="8000" rows="3" placeholder="Например, отвечай только по учебным материалам группы."></textarea>
+            <p>Агент получает эти правила при каждом обращении. Доступ к файлам задаёт рабочая область, выбранная в правиле реакции.</p>
+            <label for="agent-private">Запрещённые к публикации слова и фразы</label>
+            <textarea id="agent-private" rows="2" placeholder="По одной фразе на строку"></textarea>
+            <label><input type="checkbox" id="agent-history"> Разрешить по запросу читать контекст текущего обращения</label>
+            <div class="flow-actions"><button type="submit" class="primary">Сохранить агента</button><button type="button" id="agent-cancel">Отмена</button></div>
+          </form>
+          <div class="heading reaction-heading"><h2>Рабочие области</h2><button id="area-new" type="button" disabled>Добавить область</button></div>
+          <div id="areas-list" class="panel"></div>
+          <form id="area-form" class="panel event" hidden>
+            <h2 id="area-heading">Новая область</h2>
+            <label for="area-name">Название</label><input id="area-name" required maxlength="100" placeholder="Например, Материалы проекта">
+            <p>Выберите существующие папки или файлы .md и .txt. Создание и редактирование документов выполняется до подтверждения отправки сообщения.</p>
+            <div id="area-resources"></div>
+            <button type="button" id="area-add-resource">Добавить расположение</button>
+            <label for="area-primary">Основная папка для относительных имён</label><select id="area-primary"></select>
+            <p id="area-usage"></p>
+            <p id="area-error" role="alert"></p>
+            <div class="flow-actions"><button type="submit" class="primary">Сохранить область</button><button type="button" id="area-cancel">Отмена</button></div>
+          </form>
+        </fieldset>
+      </section>
+      <section id="tasks" aria-labelledby="tasks-title" hidden>
+        <div class="heading"><h1 id="tasks-title">Задачи по расписанию</h1>
+          <div class="heading-actions"><button type="button" id="tasks-refresh">Обновить</button>
+            <button type="button" id="tasks-new" class="primary" disabled>Добавить задачу</button></div>
+        </div>
+        <p id="tasks-message" role="status"></p>
+        <fieldset id="tasks-controls">
+          <div id="task-list" class="panel"></div>
+          <form id="task-form" class="panel event" hidden>
+            <h2 id="task-form-title">Новая задача</h2>
+            <label for="task-name">Название</label><input id="task-name" maxlength="100" required>
+            <label for="task-agent">Агент и модель</label><select id="task-agent" required></select>
+            <label for="task-area">Рабочая область</label><select id="task-area"></select>
+            <p class="sub" id="task-area-info"></p>
+            <label for="task-instruction">Что сделать при запуске</label>
+            <textarea id="task-instruction" rows="4" maxlength="8000" required placeholder="Подготовь сводку по материалам проекта и отправь её в Избранное Telegram."></textarea>
+            <label for="task-mode">Отправка сообщений этой задачей</label>
+            <select id="task-mode"><option value="none">Без отправок</option><option value="confirm">С подтверждением владельца</option><option value="auto">Автоматически</option></select>
+            <label for="task-after-send">После отправки</label>
+            <select id="task-after-send"><option value="finish">Завершить</option><option value="collect">Собрать ответ</option><option value="dialog">Вести диалог</option></select>
+            <div id="task-dialog-settings">
+              <label for="task-question">Первое сообщение</label>
+              <textarea id="task-question" rows="2" maxlength="4000" placeholder="Например, как прошло ваше первое занятие?"></textarea>
+              <div id="task-answer-settings">
+                <label id="task-participant-field"><input type="checkbox" id="task-participant-grant"> Отправлять участникам задачи и выбранному получателю отчёта без подтверждения каждой реплики</label>
+                <p class="sub" id="task-participant-help"></p>
+                <label for="task-reply-prompt">Инструкция для обработки ответов</label>
+                <textarea id="task-reply-prompt" rows="4" maxlength="8000" placeholder="Например, если всё понравилось, поблагодари и заверши диалог. При вопросе или замечании добавь ответ в отчёт."></textarea>
+                <label for="task-report-mode">Доставка отчёта</label>
+                <select id="task-report-mode"><option value="none">Не отправлять</option><option value="summary">Сводный отчёт по окончании срока</option><option value="immediate">Сразу при добавлении записи</option><option value="alerts_digest">Отмеченные ответы сразу и сводка по всем участникам каждые 3 дня</option></select>
+                <div id="task-report-target">
+                  <label for="task-report-account">Аккаунт Telegram для отчёта</label><select id="task-report-account"></select>
+                  <label for="task-report-recipient">Личный чат для отчёта</label><select id="task-report-recipient"></select>
+                  <details><summary>Поиск по чатам</summary>
+                    <label for="task-peer-query">Имя, @username или ID</label>
+                    <div class="field-action"><input id="task-peer-query" autocomplete="off" maxlength="160"><button id="task-peer-search" type="button">Найти</button></div>
+                  </details>
+                  <p id="task-peer-status" role="status"></p>
+                </div>
+              </div>
+            </div>
+            <label for="task-frequency">Когда запускать</label>
+            <select id="task-frequency"><option value="daily">Каждый день</option><option value="weekdays">В выбранные дни недели</option><option value="interval">С интервалом</option></select>
+            <div id="task-interval" hidden><label for="task-minutes">Интервал в минутах</label><input type="number" id="task-minutes" min="1" step="1"></div>
+            <div id="task-at"><label for="task-time">Время запуска</label><input type="time" id="task-time"></div>
+            <fieldset id="task-days" hidden><legend>Дни недели</legend></fieldset>
+            <label for="task-zone">Часовой пояс</label><input id="task-zone" list="task-zones" required placeholder="Europe/Moscow"><datalist id="task-zones"></datalist>
+            <button id="task-preview" type="button">Ближайшие запуски</button>
+            <p id="task-times" class="sub" role="status"></p>
+            <label><input type="checkbox" id="task-catchup"> После пропуска выполнить один запуск</label>
+            <label><input type="checkbox" id="task-enabled"> Включить расписание</label>
+            <div class="flow-actions"><button type="submit" class="primary">Сохранить задачу</button><button type="button" id="task-cancel">Отмена</button></div>
+          </form>
+          <h2>История запусков</h2>
+          <label for="task-history-filter">Показать запуски задачи</label><select id="task-history-filter"></select>
+          <div id="task-history" class="panel"></div>
+        </fieldset>
+      </section>
+      <section id="operations" aria-labelledby="journal-title" hidden>
+        <div class="heading"><h1 id="journal-title">История действий</h1>
+          <button id="refresh-operations" type="button">Обновить журнал</button>
+        </div>
+        <p id="operations-message" role="status"></p>
+        <div id="operations-rows" class="panel"></div>
+      </section>
+    </div>
+    <p id="error" role="alert"></p>
+  </main>
+  <dialog id="account-dialog" aria-labelledby="account-title">
+    <div class="dialog-heading">
+      <h2 id="account-title">Добавить аккаунт</h2>
+      <button id="close-account-dialog" type="button">Закрыть</button>
+    </div>
+    <form id="start-form">
+      <input id="target" type="hidden">
+      <label for="provider">Мессенджер</label>
+      <select id="provider"><option value="max">MAX</option><option value="telegram">Telegram</option>
+        <option value="whatsapp">WhatsApp</option><option value="vk">ВКонтакте</option></select>
+      <div id="telegram-fields" hidden>
+        <p id="telegram-saved" hidden>Подставлены сохранённые реквизиты. Проверьте их перед входом.</p>
+        <p><a href="https://my.telegram.org/apps" target="_blank" rel="noreferrer">Получить API ID и API Hash в Telegram</a></p>
+        <label for="api-id">API ID</label><input id="api-id" inputmode="numeric" autocomplete="off">
+        <label for="api-hash">API Hash</label>
+        <div class="field-action"><input id="api-hash" type="password" autocomplete="off">
+          <button id="show-api-hash" type="button" aria-pressed="false" aria-controls="api-hash">Показать</button>
+        </div>
+      </div>
+      <div id="vk-method-fields" hidden>
+        <label for="vk-method">Способ входа</label>
+        <select id="vk-method">
+          <option value="browser">Войти на vk.ru в отдельном браузере</option>
+          <option value="oauth">Войти через приложение VK ID</option>
+        </select>
+        <p id="vk-browser-help">Откроется выделенный профиль Edge на компьютере с хабом. Если вы уже вошли в VK, хаб подключит этот аккаунт.</p>
+      </div>
+      <div id="vk-fields" hidden>
+        <p>Создайте приложение в <a href="https://id.vk.com/about/business/go" target="_blank" rel="noreferrer">кабинете VK ID</a> и зарегистрируйте адрес возврата для локального компьютера.</p>
+        <label for="vk-client-id">ID приложения</label><input id="vk-client-id" inputmode="numeric" autocomplete="off">
+        <label for="vk-redirect">Доверенный адрес возврата из настроек приложения</label>
+        <input id="vk-redirect" type="url" value="https://localhost/vk/callback" autocomplete="off">
+      </div>
+      <button class="primary" id="start">Получить QR для входа</button>
+    </form>
+    <div id="flow" hidden>
+      <h3 id="phase" role="status">Подключаемся</h3>
+      <span class="sub" id="remaining"></span>
+      <p id="message"></p>
+      <img id="qr" src="data:," alt="QR-код для входа в аккаунт" hidden>
+      <p id="qr-help" hidden>На телефоне откройте настройки мессенджера → устройства → подключить устройство. QR обновляется автоматически.</p>
+      <form id="vk-callback-form" hidden>
+        <a id="vk-authorize" target="_blank" rel="noreferrer">Открыть VK ID</a>
+        <p>После подтверждения скопируйте полный адрес возврата из новой вкладки, даже если локальная страница не открылась. Вставьте его сюда.</p>
+        <label for="vk-callback-url">Адрес после входа</label>
+        <input id="vk-callback-url" type="password" autocomplete="off" spellcheck="false" required>
+        <button class="primary">Завершить вход</button>
+      </form>
+      <form id="password-form" hidden>
+        <label for="twofa">Облачный пароль 2FA</label>
+        <input id="twofa" type="password" autocomplete="off" required>
+        <button class="primary">Подтвердить пароль</button>
+      </form>
+      <div class="flow-actions"><button id="retry" hidden>Повторить подключение</button>
+        <button id="cancel" type="button">Отменить вход</button></div>
+    </div>
+    <p id="account-error" role="alert"></p>
+  </dialog>
+</body>
+</html>

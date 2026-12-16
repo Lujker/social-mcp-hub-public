@@ -1,0 +1,14 @@
+[Unit]
+Description=Social MCP Hub gateway
+After=network.target
+Conflicts=social-mcphub.service telegram-mcp-local.service
+
+[Service]
+WorkingDirectory=%h/projects/social-mcp-hub
+ExecStart="%h/projects/social-mcp-hub/.venv/bin/python" gateway.py
+UMask=0077
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

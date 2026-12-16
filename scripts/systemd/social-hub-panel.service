@@ -1,0 +1,10 @@
+[Unit]
+Description=Social MCP Hub account panel
+After=social-gateway.service
+
+[Service]
+WorkingDirectory=%h/projects/social-mcp-hub
+ExecStart="%h/projects/social-mcp-hub/.venv/bin/python" panel.py
+UMask=0077
+Restart=on-failure
+RestartSec=5
